@@ -3,5 +3,5 @@ workload: { vus: 2, duration: 30s }
 mix: { card-journey.js: 50, generic: 50 }
 slas:
   "POST /api/v1/transactions/authorize": { p95Ms: 3000, errorRate: 0.01 }
-  "GET /api/v1/cards/:cardId": { p95Ms: 2000, errorRate: 0.01 }
+  "GET /api/v1/cards/{cardId}": { p95Ms: 2000, errorRate: 0.01 }
   "*": { p95Ms: 3000, errorRate: 0.02 }
