@@ -1,0 +1,17 @@
+# The database of the deployed application (throw-away demo values, the application's own defaults; port not opened to the internet).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: card-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: carddb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10

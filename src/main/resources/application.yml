@@ -9,6 +9,12 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:${DB_USERNAME:postgres}}
     password: ${SPRING_DATASOURCE_PASSWORD:${DB_PASSWORD:postgres}}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 3000
+      data-source-properties:
+        socketTimeout: 5
+        connectTimeout: 3
+        loginTimeout: 3
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
