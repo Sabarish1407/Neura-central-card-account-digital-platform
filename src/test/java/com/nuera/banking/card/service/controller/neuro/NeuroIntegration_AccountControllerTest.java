@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Disabled;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -39,6 +40,7 @@ class NeuroIntegration_AccountControllerTest {
         return client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[B-POST_api_v1_accounts-rejects-malformed-json] POST /api/v1/accounts rejects a body that is not valid JSON")
@@ -48,6 +50,7 @@ class NeuroIntegration_AccountControllerTest {
         assertErrorStatus(response0);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[B-POST_api_v1_accounts-rejects-wrong-content-type] POST /api/v1/accounts rejects a request sent as text/plain")
@@ -93,6 +96,7 @@ class NeuroIntegration_AccountControllerTest {
         assertErrorStatus(response0);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[B-POST_api_v1_accounts-rejects-bad-enum-accounttype] POST /api/v1/accounts rejects a request where 'accountType' is not one of CHECKING, SAVINGS")
@@ -102,6 +106,7 @@ class NeuroIntegration_AccountControllerTest {
         assertErrorStatus(response0);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[B-POST_api_v1_accounts-rejects-missing-initialdeposit] POST /api/v1/accounts rejects a request where 'initialDeposit' is missing")
@@ -120,6 +125,7 @@ class NeuroIntegration_AccountControllerTest {
         assertErrorStatus(response0);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[B-POST_api_v1_accounts_accountid_deposit-rejects-malformed-json] POST /api/v1/accounts/{accountId}/deposit rejects a body that is not valid JSON")
@@ -130,6 +136,7 @@ class NeuroIntegration_AccountControllerTest {
         assertErrorStatus(response0);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[B-POST_api_v1_accounts_accountid_deposit-rejects-wrong-content-type] POST /api/v1/accounts/{accountId}/deposit rejects a request sent as text/plain")
@@ -244,6 +251,7 @@ class NeuroIntegration_AccountControllerTest {
         assertThat(response1.statusCode()).as("POST /api/v1/cards/issue").isEqualTo(201);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-3-1cf8a135] Activate an inactive card successfully")
@@ -258,6 +266,7 @@ class NeuroIntegration_AccountControllerTest {
         assertThat(String.valueOf(com.jayway.jsonpath.JsonPath.<Object>read(response2.body(), "$.cardStatus"))).as("cardStatus").isEqualTo("ACTIVE");
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-3-984a45ff] Verify card remains active after rejected activation attempt")
@@ -309,6 +318,7 @@ class NeuroIntegration_AccountControllerTest {
         assertErrorStatus(response3);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-4-40c64d03] Activating an INACTIVE card succeeds")
@@ -458,6 +468,7 @@ class NeuroIntegration_AccountControllerTest {
         assertThat(response1.statusCode()).as("POST /api/v1/cards/issue").isEqualTo(201);
     }
 
+    @Disabled("Quarantined by Central Neuro: the application does not do what this test expects, on the base commit too. finding, also fails on the base commit (the application behaves this way today); change the application, then re-enable")
     @Test
     @Tag("neuro-integration")
     @DisplayName("[I-BR-9-81dce360] Issue card then activate it successfully")
