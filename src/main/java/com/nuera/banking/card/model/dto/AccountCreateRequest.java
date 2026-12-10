@@ -32,7 +32,8 @@ public class AccountCreateRequest {
         // Ensure accountType is never null
         this.accountType = accountType != null ? accountType : AccountType.CHECKING;
         this.initialDeposit = initialDeposit;
-        this.currency = currency;
+        // Ensure currency is never null
+        this.currency = currency != null ? currency : "USD";
     }
 
     public String getCustomerId() {
@@ -70,10 +71,12 @@ public class AccountCreateRequest {
     }
 
     public String getCurrency() {
-        return currency;
+        // Ensure currency is never null
+        return currency != null ? currency : "USD";
     }
 
     public void setCurrency(String currency) {
-        this.currency = currency;
+        // Ensure currency is never null
+        this.currency = currency != null ? currency : "USD";
     }
 }
