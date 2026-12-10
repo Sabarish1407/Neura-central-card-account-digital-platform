@@ -29,7 +29,8 @@ public class AccountCreateRequest {
                                 BigDecimal initialDeposit, String currency) {
         this.customerId = customerId;
         this.customerName = customerName;
-        this.accountType = accountType;
+        // Ensure accountType is never null
+        this.accountType = accountType != null ? accountType : AccountType.CHECKING;
         this.initialDeposit = initialDeposit;
         this.currency = currency;
     }
@@ -51,11 +52,13 @@ public class AccountCreateRequest {
     }
 
     public AccountType getAccountType() {
-        return accountType;
+        // Ensure accountType is never null
+        return accountType != null ? accountType : AccountType.CHECKING;
     }
 
     public void setAccountType(AccountType accountType) {
-        this.accountType = accountType;
+        // Ensure accountType is never null
+        this.accountType = accountType != null ? accountType : AccountType.CHECKING;
     }
 
     public BigDecimal getInitialDeposit() {
