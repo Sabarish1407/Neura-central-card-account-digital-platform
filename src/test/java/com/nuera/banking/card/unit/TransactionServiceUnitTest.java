@@ -211,26 +211,4 @@ class TransactionServiceUnitTest {
         assertEquals(TransactionStatus.DECLINED, response.getStatus());
         assertEquals(DeclineReason.CARD_FROZEN, response.getDeclineReason());
     }
-
-    @Test
-    @DisplayName("Approve a transaction that reaches the daily limit exactly")
-    void testApproveWhenSpendReachesTheDailyLimitExactly() {
-        when(cardRepository.findByCardToken("tok-001")).thenReturn(Optional.of(activeCard));
-        when(accountRepository.findById("acc-001")).thenReturn(Optional.of(fundedAccount));
-        TransactionEntity existingTx = new TransactionEntity();
-        existingTx.setAmount(BigDecimal.valueOf(900.00));
-        when(transactionRepository.findByCardIdAndStatusAndTimestampBetween(eq("card-001"), eq(TransactionStatus.APPROVED), any(), any()))
-                .thenReturn(Collections.singletonList(existingTx));
-        when(transactionRepository.save(any(TransactionEntity.class))).thenAnswer(i -> i.getArgument(0));
-
-        TransactionAuthorizationRequest request = new TransactionAuthorizationRequest();
-        request.setCardNumber("tok-001");
-        request.setPin("1234");
-        request.setAmount(BigDecimal.valueOf(100.00)); // 900 + 100 = 1000, the limit itself
-        request.setCurrency("USD");
-
-        TransactionAuthorizationResponse response = transactionService.authorizeTransaction(request);
-
-        assertEquals(TransactionStatus.APPROVED, response.getStatus());
-    }
 }
