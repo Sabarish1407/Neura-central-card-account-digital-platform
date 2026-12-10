@@ -4,6 +4,7 @@ import com.nuera.banking.card.model.dto.AccountCreateRequest;
 import com.nuera.banking.card.model.dto.AccountDepositRequest;
 import com.nuera.banking.card.model.dto.AccountResponse;
 import com.nuera.banking.card.model.enums.AccountStatus;
+import com.nuera.banking.card.model.enums.AccountType;
 import com.nuera.banking.card.service.entity.AccountEntity;
 import com.nuera.banking.card.service.exception.BankingException;
 import com.nuera.banking.card.service.exception.ResourceNotFoundException;
@@ -33,14 +34,18 @@ public class AccountService {
         String accountNumber = "10" + String.format("%08d", random.nextInt(100_000_000));
         BigDecimal initial = request.getInitialDeposit() != null ? request.getInitialDeposit() : BigDecimal.ZERO;
 
+        // Ensure account type is never null
+        AccountType accountType = request.getAccountType() != null ? request.getAccountType() : AccountType.CHECKING;
+        String currency = request.getCurrency() != null ? request.getCurrency() : "USD";
+
         AccountEntity entity = new AccountEntity(
                 accountId,
                 accountNumber,
                 request.getCustomerId(),
                 request.getCustomerName(),
-                request.getAccountType(),
+                accountType,
                 initial,
-                request.getCurrency(),
+                currency,
                 AccountStatus.ACTIVE
         );
 
