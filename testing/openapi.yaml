@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info: {title: Debit card service, version: "1.0"}
+paths:
+  /api/v1/accounts:
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [customerId, customerName, initialDeposit], properties: {customerId: {type: string, example: cust-1}, customerName: {type: string, example: Jane Doe}, initialDeposit: {type: number, example: 500}}}}}}
+      responses:
+        "201": {description: ok, content: {application/json: {schema: {type: object, properties: {accountId: {type: string}, accountNumber: {type: string}, balance: {type: number}, availableBalance: {type: number}, status: {type: string}}}}}}
+  /api/v1/accounts/{accountId}:
+    get:
+      parameters: [{name: accountId, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {accountId: {type: string}, accountNumber: {type: string}, balance: {type: number}, availableBalance: {type: number}, status: {type: string}}}}}}
+  /api/v1/accounts/{accountId}/deposit:
+    post:
+      parameters: [{name: accountId, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [amount], properties: {amount: {type: number, example: 100}}}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {accountId: {type: string}, accountNumber: {type: string}, balance: {type: number}, availableBalance: {type: number}, status: {type: string}}}}}}
+  /api/v1/cards/issue:
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [accountId, cardHolderName], properties: {accountId: {type: string}, cardHolderName: {type: string, example: Jane Doe}}}}}}
+      responses:
+        "201": {description: ok, content: {application/json: {schema: {type: object, properties: {cardId: {type: string}, cardToken: {type: string}, maskedCardNumber: {type: string}, cardStatus: {type: string}, dailyLimit: {type: number}}}}}}
+  /api/v1/cards/{cardId}/activate:
+    post:
+      parameters: [{name: cardId, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [cvv, pin], properties: {cvv: {type: string}, pin: {type: string, example: "1234"}}}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {cardId: {type: string}, cardToken: {type: string}, maskedCardNumber: {type: string}, cardStatus: {type: string}, dailyLimit: {type: number}}}}}}
+  /api/v1/cards/{cardId}:
+    get:
+      parameters: [{name: cardId, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {cardId: {type: string}, cardToken: {type: string}, maskedCardNumber: {type: string}, cardStatus: {type: string}, dailyLimit: {type: number}}}}}}
+  /api/v1/cards/{cardId}/freeze:
+    post:
+      parameters: [{name: cardId, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {cardId: {type: string}, cardToken: {type: string}, maskedCardNumber: {type: string}, cardStatus: {type: string}, dailyLimit: {type: number}}}}}}
+  /api/v1/cards/{cardId}/unfreeze:
+    post:
+      parameters: [{name: cardId, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {cardId: {type: string}, cardToken: {type: string}, maskedCardNumber: {type: string}, cardStatus: {type: string}, dailyLimit: {type: number}}}}}}
+  /api/v1/transactions/authorize:
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [cardNumber, pin, amount], properties: {cardNumber: {type: string}, pin: {type: string, example: "1234"}, amount: {type: number, example: 25}}}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: object, properties: {status: {type: string}, transactionId: {type: string}}}}}}
+  /api/v1/transactions/card/{cardId}:
+    get:
+      parameters: [{name: cardId, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {type: array, items: {type: object, properties: {transactionId: {type: string}, amount: {type: number}, status: {type: string}}}}}}}
