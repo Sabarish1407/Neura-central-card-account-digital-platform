@@ -94,11 +94,13 @@ public class CardIssuanceRequest {
     }
 
     public String getCurrency() {
-        return currency;
+        // Ensure currency is never null
+        return currency != null ? currency : "USD";
     }
 
     public void setCurrency(String currency) {
-        this.currency = currency;
+        // Ensure currency is never null
+        this.currency = currency != null ? currency : "USD";
     }
 
     public BigDecimal getDailyLimit() {
