@@ -32,7 +32,6 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import org.junit.jupiter.api.Disabled;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("KAN-22 Upgrade Tests")
@@ -145,7 +144,6 @@ class NeuroUpgrade_KAN_22Test {
         lostStolenCard.setCardStatus(CardStatus.LOST_OR_STOLEN);
     }
 
-    @Disabled("Quarantined by Central Neuro: a model-written test that disagrees with the application, a person must decide whether the test or the code is wrong. , NeuroUpgrade_KAN_22Test.testActivateAlreadyActiveOrBlockedCard, NeuroUpgrade_KAN_22Test.testUpdateLostStolenCard, NeuroUpgrade_KAN_22Test.testDepositToInactiv...")
     @Test
     @DisplayName("CardService line 50: Throws BankingException when issuing card for inactive account")
     void testIssueCardForInactiveAccount() {

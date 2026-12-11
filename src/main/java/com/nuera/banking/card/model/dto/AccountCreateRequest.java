@@ -31,7 +31,7 @@ public class AccountCreateRequest {
         this.customerName = customerName;
         // Ensure accountType is never null
         this.accountType = accountType != null ? accountType : AccountType.CHECKING;
-        this.initialDeposit = initialDeposit;
+        this.initialDeposit = initialDeposit != null ? initialDeposit : BigDecimal.ZERO;
         // Ensure currency is never null
         this.currency = currency != null ? currency : "USD";
     }
