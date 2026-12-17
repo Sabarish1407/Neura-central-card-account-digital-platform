@@ -29,9 +29,10 @@ public class AccountCreateRequest {
                                 BigDecimal initialDeposit, String currency) {
         this.customerId = customerId;
         this.customerName = customerName;
-        this.accountType = accountType;
-        this.initialDeposit = initialDeposit;
-        this.currency = currency;
+        // Apply defaults when null values are passed (Jackson behavior)
+        this.accountType = accountType != null ? accountType : AccountType.CHECKING;
+        this.initialDeposit = initialDeposit != null ? initialDeposit : BigDecimal.ZERO;
+        this.currency = currency != null ? currency : "USD";
     }
 
     public String getCustomerId() {
