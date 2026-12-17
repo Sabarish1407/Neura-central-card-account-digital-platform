@@ -47,7 +47,7 @@ public class CardService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found with ID: " + request.getAccountId()));
 
         if (account.getStatus() != AccountStatus.ACTIVE) {
-            throw new BankingException("Cannot issue debit card for inactive account", HttpStatus.UNPROCESSABLE_ENTITY);
+            throw new BankingException("Cannot issue debit card for inactive account", HttpStatus.UNPROCESSABLE_CONTENT);
         }
 
         String rawCardNumber = CardSecurityUtils.generateVisaCardNumber();
@@ -98,7 +98,7 @@ public class CardService {
             throw new BankingException("Card is already active", HttpStatus.CONFLICT);
         }
         if (card.getCardStatus() == CardStatus.BLOCKED || card.getCardStatus() == CardStatus.LOST_OR_STOLEN) {
-            throw new BankingException("Cannot activate a blocked or lost/stolen card", HttpStatus.UNPROCESSABLE_ENTITY);
+            throw new BankingException("Cannot activate a blocked or lost/stolen card", HttpStatus.UNPROCESSABLE_CONTENT);
         }
 
         // Verify CVV
@@ -146,7 +146,7 @@ public class CardService {
                 .orElseThrow(() -> new ResourceNotFoundException("Card not found with ID: " + cardId));
 
         if (card.getCardStatus() == CardStatus.LOST_OR_STOLEN) {
-            throw new BankingException("Card is reported lost or stolen and cannot be updated", HttpStatus.UNPROCESSABLE_ENTITY);
+            throw new BankingException("Card is reported lost or stolen and cannot be updated", HttpStatus.UNPROCESSABLE_CONTENT);
         }
 
         card.setCardStatus(request.getStatus());

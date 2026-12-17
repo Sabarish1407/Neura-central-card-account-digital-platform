@@ -61,7 +61,7 @@ public class AccountService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found with ID: " + accountId));
 
         if (entity.getStatus() != AccountStatus.ACTIVE) {
-            throw new BankingException("Cannot deposit into an inactive account", HttpStatus.UNPROCESSABLE_ENTITY);
+            throw new BankingException("Cannot deposit into an inactive account", HttpStatus.UNPROCESSABLE_CONTENT);
         }
 
         entity.setBalance(entity.getBalance().add(request.getAmount()));
