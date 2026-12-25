@@ -22,7 +22,7 @@ USER banking:banking
 
 COPY --from=builder /workspace/target/*.jar app.jar
 
-ENV SERVER_PORT=8081
-EXPOSE 8081
+ENV SERVER_PORT=8080
+EXPOSE 8080
 
 ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
