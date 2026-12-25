@@ -12,7 +12,7 @@ spring:
     hikari:
       connection-timeout: 20000
       maximum-pool-size: 10
-      initialization-fail-timeout: -1
+      initialization-fail-timeout: 0
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
