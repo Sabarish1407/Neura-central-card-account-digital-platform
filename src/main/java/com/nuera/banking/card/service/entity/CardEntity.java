@@ -98,7 +98,8 @@ public class CardEntity {
         this.cardNumberEncrypted = cardNumberEncrypted;
         this.cardNumberHash = cardNumberHash;
         this.cardNumberMasked = cardNumberMasked;
-        this.lastFourDigits = cardNumberMasked.length() >= 4 ? cardNumberMasked.substring(cardNumberMasked.length() - 4) : "0000";
+        this.lastFourDigits = (cardNumberMasked != null && cardNumberMasked.length() >= 4) ? 
+                              cardNumberMasked.substring(cardNumberMasked.length() - 4) : "0000";
         this.accountId = accountId;
         this.cardHolderName = cardHolderName;
         this.cardNetwork = cardNetwork;
