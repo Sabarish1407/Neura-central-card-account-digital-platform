@@ -13,12 +13,17 @@ spring:
       connection-timeout: 20000
       maximum-pool-size: 10
       initialization-fail-timeout: 0
+      validation-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 600000
+      leak-detection-threshold: 60000
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
     show-sql: false
     defer-datasource-initialization: false
+    open-in-view: false
   h2:
     console:
       enabled: false
