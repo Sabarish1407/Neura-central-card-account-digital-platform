@@ -1,0 +1,4 @@
+# Demo test encryption key placeholder from initial commit 296cad45
+296cad4578b26d5b5899f7835995a99a0cb7367c:.env.example:generic-api-key:13
+296cad4578b26d5b5899f7835995a99a0cb7367c:src/main/resources/application-test.yml:generic-api-key:32
+296cad4578b26d5b5899f7835995a99a0cb7367c:src/test/resources/application-test.yml:generic-api-key:32
