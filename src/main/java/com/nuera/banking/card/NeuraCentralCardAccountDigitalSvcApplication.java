@@ -9,4 +9,5 @@ public class NeuraCentralCardAccountDigitalSvcApplication {
     public static void main(String[] args) {
         SpringApplication.run(NeuraCentralCardAccountDigitalSvcApplication.class, args);
     }
+
 }
