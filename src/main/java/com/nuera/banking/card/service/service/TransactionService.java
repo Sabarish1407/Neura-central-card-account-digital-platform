@@ -115,6 +115,7 @@ public class TransactionService {
                 .map(TransactionEntity::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        // Approve transactions that bring cumulative spending to or below the daily limit
         BigDecimal newTotal = currentDayTotal.add(request.getAmount());
         if (newTotal.compareTo(card.getDailyLimit()) > 0) {
             TransactionEntity txn = recordDeclinedTransaction(card.getCardId(), card.getAccountId(), request, DeclineReason.EXCEEDS_DAILY_LIMIT);
