@@ -1,0 +1,7 @@
+workload:
+  vus: 10
+  duration: 30s
+slas:
+  "*":
+    p95Ms: 2500
+    errorRate: 0.01
