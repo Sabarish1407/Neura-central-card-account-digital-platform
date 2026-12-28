@@ -1,6 +1,9 @@
 workload:
   vus: 5
   duration: 30s
+mix:
+  card-lifecycle.js: 70
+  generic: 30
 slas:
   "*":
     p95Ms: 4000
