@@ -116,7 +116,7 @@ public class TransactionService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         BigDecimal newTotal = currentDayTotal.add(request.getAmount());
-        if (newTotal.compareTo(card.getDailyLimit()) >= 0) {
+        if (newTotal.compareTo(card.getDailyLimit()) > 0) {
             TransactionEntity txn = recordDeclinedTransaction(card.getCardId(), card.getAccountId(), request, DeclineReason.EXCEEDS_DAILY_LIMIT);
             TransactionAuthorizationResponse resp = TransactionAuthorizationResponse.declined(DeclineReason.EXCEEDS_DAILY_LIMIT, "Transaction exceeds card daily spending limit.", txn.getTransactionId());
             resp.setAmount(request.getAmount());
