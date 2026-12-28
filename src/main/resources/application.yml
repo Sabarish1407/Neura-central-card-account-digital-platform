@@ -10,6 +10,11 @@ spring:
     password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
     hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1200000
       initialization-fail-timeout: 0
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
