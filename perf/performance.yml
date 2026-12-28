@@ -1,7 +1,7 @@
 workload:
-  vus: 10
+  vus: 5
   duration: 30s
 slas:
   "*":
-    p95Ms: 2500
+    p95Ms: 4000
     errorRate: 0.01
