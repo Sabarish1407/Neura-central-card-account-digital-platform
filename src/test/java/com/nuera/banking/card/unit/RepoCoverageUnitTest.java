@@ -289,4 +289,141 @@ class RepoCoverageUnitTest {
         assertEquals(1, realTxSvc.getTransactionsForCard("card1").size());
         assertEquals(1, realTxSvc.getTransactionsForAccount("a1").size());
     }
+
+    @Test
+    @DisplayName("Branch coverage: null inputs, fallback defaults, inactive states, and lookup paths")
+    void testMissedBranchesAcrossServicesAndSecurityUtils() {
+        // 1. EncryptionService null branches
+        EncryptionService enc = new EncryptionService("12345678901234567890123456789012");
+        assertNull(enc.encrypt(null));
+        assertNull(enc.decrypt(null));
+
+        // 2. CardSecurityUtils null & edge branches
+        assertNull(CardSecurityUtils.hashPin(null));
+        assertNull(CardSecurityUtils.hashCardNumber(null));
+        assertFalse(CardSecurityUtils.verifyPin(null, "hash"));
+        assertFalse(CardSecurityUtils.verifyPin("1234", null));
+        assertEquals("**** **** **** ****", CardSecurityUtils.maskCardNumber(null));
+        assertEquals("**** **** **** ****", CardSecurityUtils.maskCardNumber("123"));
+        assertEquals("**** **** **** 7890", CardSecurityUtils.maskCardNumber("1234567890"));
+        assertNull(CardSecurityUtils.formatMaskedCardNumber(null));
+        assertEquals("4111 **** **** 1111", CardSecurityUtils.formatMaskedCardNumber("4111 **** **** 1111"));
+        assertEquals("4111 **** **** 1111", CardSecurityUtils.formatMaskedCardNumber("4111********1111"));
+        assertEquals("short", CardSecurityUtils.formatMaskedCardNumber("short"));
+        assertFalse(CardSecurityUtils.isValidLuhn(null));
+        assertFalse(CardSecurityUtils.isValidLuhn("12345"));
+        String validVisa = CardSecurityUtils.generateVisaCardNumber();
+        assertTrue(CardSecurityUtils.isValidLuhn(validVisa));
+        char flipped = validVisa.charAt(validVisa.length() - 1) == '0' ? '1' : '0';
+        assertFalse(CardSecurityUtils.isValidLuhn(validVisa.substring(0, validVisa.length() - 1) + flipped));
+
+        // 3. AccountService null initialDeposit & inactive account deposit
+        var acctRepo = mock(com.nuera.banking.card.service.repository.AccountRepository.class);
+        when(acctRepo.save(org.mockito.ArgumentMatchers.any())).thenAnswer(i -> i.getArgument(0));
+        AccountService acctSvc = new AccountService(acctRepo);
+        AccountCreateRequest nullDepositReq = new AccountCreateRequest();
+        nullDepositReq.setCustomerId("c-null");
+        nullDepositReq.setCustomerName("Null Deposit");
+        nullDepositReq.setAccountType(AccountType.SAVINGS);
+        nullDepositReq.setCurrency("USD");
+        assertEquals(0, BigDecimal.ZERO.compareTo(acctSvc.createAccount(nullDepositReq).getBalance()));
+
+        AccountEntity inactiveAcct = new AccountEntity("a-inact", "10000001", "c1", "Inact", AccountType.CHECKING, BigDecimal.TEN, "USD", AccountStatus.FROZEN);
+        when(acctRepo.findById("a-inact")).thenReturn(java.util.Optional.of(inactiveAcct));
+        AccountDepositRequest depReq = new AccountDepositRequest();
+        depReq.setAmount(BigDecimal.TEN);
+        assertThrows(BankingException.class, () -> acctSvc.depositFunds("a-inact", depReq));
+
+        // 4. CardService inactive account, null optional fields, and activation state errors
+        var cardRepo = mock(com.nuera.banking.card.service.repository.CardRepository.class);
+        when(cardRepo.save(org.mockito.ArgumentMatchers.any())).thenAnswer(i -> i.getArgument(0));
+        CardService cardSvc = new CardService(cardRepo, acctRepo, enc);
+
+        CardIssuanceRequest inactIssue = new CardIssuanceRequest();
+        inactIssue.setAccountId("a-inact");
+        assertThrows(BankingException.class, () -> cardSvc.issueDebitCard(inactIssue));
+
+        AccountEntity activeAcct = new AccountEntity("a-act", "10000002", "c2", "Active", AccountType.CHECKING, BigDecimal.valueOf(500), "EUR", AccountStatus.ACTIVE);
+        when(acctRepo.findById("a-act")).thenReturn(java.util.Optional.of(activeAcct));
+        CardIssuanceRequest defaultsIssue = new CardIssuanceRequest();
+        defaultsIssue.setAccountId("a-act");
+        defaultsIssue.setCurrency(null);
+        defaultsIssue.setDailyLimit(null);
+        CardResponse issued = cardSvc.issueDebitCard(defaultsIssue);
+        assertEquals("ACCOUNT HOLDER", issued.getCardHolderName());
+        assertEquals("EUR", issued.getCurrency());
+        assertEquals(0, new BigDecimal("1000.00").compareTo(issued.getDailyLimit()));
+
+        CardEntity activeCard = new CardEntity();
+        activeCard.setCardId("c-act");
+        activeCard.setAccountId("a-act");
+        activeCard.setCardStatus(CardStatus.ACTIVE);
+        when(cardRepo.findById("c-act")).thenReturn(java.util.Optional.of(activeCard));
+        CardActivationRequest actReq = new CardActivationRequest();
+        actReq.setCardId("c-act");
+        assertThrows(BankingException.class, () -> cardSvc.activateDebitCard(actReq));
+
+        CardEntity lostCard = new CardEntity();
+        lostCard.setCardId("c-lost");
+        lostCard.setCardStatus(CardStatus.LOST_OR_STOLEN);
+        when(cardRepo.findById("c-lost")).thenReturn(java.util.Optional.of(lostCard));
+        CardActivationRequest lostAct = new CardActivationRequest();
+        lostAct.setCardId("c-lost");
+        assertThrows(BankingException.class, () -> cardSvc.activateDebitCard(lostAct));
+
+        // 5. TransactionService null fields, lookup by ID/hash, LOST_OR_STOLEN, PIN_TRIES_EXCEEDED, inactive/missing account
+        var txRepo = mock(com.nuera.banking.card.service.repository.TransactionRepository.class);
+        when(txRepo.save(org.mockito.ArgumentMatchers.any())).thenAnswer(i -> i.getArgument(0));
+        TransactionService txSvc = new TransactionService(txRepo, cardRepo, acctRepo);
+
+        TransactionAuthorizationRequest nullCardReq = new TransactionAuthorizationRequest();
+        TransactionAuthorizationResponse missingResp = txSvc.authorizeTransaction(nullCardReq);
+        assertEquals(DeclineReason.INVALID_CARD_DETAILS, missingResp.getDeclineReason());
+
+        // Lookup via cardId + LOST_OR_STOLEN
+        when(cardRepo.findByCardToken("c-lost")).thenReturn(java.util.Optional.empty());
+        TransactionAuthorizationRequest lostTxReq = new TransactionAuthorizationRequest();
+        lostTxReq.setCardNumber("c-lost");
+        assertEquals(DeclineReason.CARD_BLOCKED, txSvc.authorizeTransaction(lostTxReq).getDeclineReason());
+
+        // Lookup via cardNumberHash + 3rd wrong PIN -> PIN_TRIES_EXCEEDED + null account -> ACCOUNT_INACTIVE + null optional fields -> APPROVED
+        CardEntity pinCard = new CardEntity();
+        pinCard.setCardId("c-pin");
+        pinCard.setAccountId("a-act");
+        pinCard.setCardToken("tok-pin");
+        pinCard.setCardStatus(CardStatus.ACTIVE);
+        pinCard.setPinHash(CardSecurityUtils.hashPin("1234"));
+        pinCard.setFailedPinAttempts(2);
+        pinCard.setDailyLimit(BigDecimal.valueOf(1000));
+        pinCard.setCurrency("USD");
+        String rawPan = "4111111111111111";
+        when(cardRepo.findByCardToken(rawPan)).thenReturn(java.util.Optional.empty());
+        when(cardRepo.findById(rawPan)).thenReturn(java.util.Optional.empty());
+        when(cardRepo.findByCardNumberHash(CardSecurityUtils.hashCardNumber(rawPan))).thenReturn(java.util.Optional.of(pinCard));
+
+        TransactionAuthorizationRequest pinExceedReq = new TransactionAuthorizationRequest();
+        pinExceedReq.setCardNumber(rawPan);
+        pinExceedReq.setPin("9999");
+        pinExceedReq.setAmount(BigDecimal.TEN);
+        assertEquals(DeclineReason.PIN_TRIES_EXCEEDED, txSvc.authorizeTransaction(pinExceedReq).getDeclineReason());
+
+        // Reset card to ACTIVE and test inactive/null linked account
+        pinCard.setCardStatus(CardStatus.ACTIVE);
+        pinCard.setFailedPinAttempts(1);
+        when(acctRepo.findById("a-act")).thenReturn(java.util.Optional.empty());
+        TransactionAuthorizationRequest noAcctReq = new TransactionAuthorizationRequest();
+        noAcctReq.setCardNumber(rawPan);
+        noAcctReq.setPin("1234");
+        noAcctReq.setAmount(BigDecimal.TEN);
+        assertEquals(DeclineReason.ACCOUNT_INACTIVE, txSvc.authorizeTransaction(noAcctReq).getDeclineReason());
+
+        when(acctRepo.findById("a-act")).thenReturn(java.util.Optional.of(inactiveAcct));
+        assertEquals(DeclineReason.ACCOUNT_INACTIVE, txSvc.authorizeTransaction(noAcctReq).getDeclineReason());
+
+        // Approved with null currency, transactionType, channel
+        when(acctRepo.findById("a-act")).thenReturn(java.util.Optional.of(activeAcct));
+        TransactionAuthorizationResponse okDefaults = txSvc.authorizeTransaction(noAcctReq);
+        assertEquals(TransactionStatus.APPROVED, okDefaults.getStatus());
+        assertEquals("USD", okDefaults.getCurrency());
+    }
 }
